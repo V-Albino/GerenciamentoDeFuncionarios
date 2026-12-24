@@ -46,6 +46,22 @@ def inserir_dados():
         con.executemany("INSERT OR IGNORE INTO funcionario_projeto (id_func, id_proj, horas_trab) VALUES (?, ?, ?)",funcionario_projeto)
 
 
-def seleciona_tudo():
+def buscar_funcionarios():
     with conectar() as con:
         return con.execute("SELECT * FROM funcionarios").fetchall()
+
+def buscar_projetos():
+    with conectar() as con:
+        return con.execute("SELECT * FROM projetos").fetchall()
+
+def buscar_horas_funcionario(nome):
+    with conectar() as con:
+        return con.execute("""
+        SELECT funcionarios.nome_func, projetos.nome_proj, funcionario_projeto.horas_trab
+        FROM FUNCIONARIO_PROJETO funcionario_projeto
+        JOIN FUNCIONARIOS funcionarios ON funcionario_projeto.id_func = funcionarios.id_func
+        JOIN PROJETOS projetos ON funcionario_projeto.id_proj = projetos.id_proj
+        WHERE funcionarios.nome_func = ?
+    """, (nome,)).fetchall()
+
+
